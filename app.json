@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Sinpatinhas",
-    "slug": "Sinpatinhas",
+    "slug": "sinpatinhas",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -9,29 +9,52 @@
     "owner": "mathbrum",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
+
     "ios": {
       "supportsTablet": true,
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "Precisamos da sua localização para mostrar o mapa"
       }
     },
+
     "android": {
-      "permissions": [
-        "ACCESS_FINE_LOCATION"
-      ],
+      "permissions": ["ACCESS_FINE_LOCATION"],
       "adaptiveIcon": {},
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
+
       "config": {
         "googleMaps": {
           "apiKey": "AIzaSyA56bglzb2KTaKFIKmHU5hxTbQYO6UXWkc"
         }
       },
-      "package": "com.mathbrum.Sinpatinhas"
+
+      "package": "com.mathbrum.sinpatinhas",
+
+      "manifestPlaceholders": {
+        "auth0Domain": "dev-dm0y8m4ta747mppe.us.auth0.com",
+        "auth0Scheme": "com.mathbrum.sinpatinhas"
+      },
+
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "data": [
+            {
+              "scheme": "com.mathbrum.sinpatinhas",
+              "host": "dev-dm0y8m4ta747mppe.us.auth0.com",
+              "pathPrefix": "/android/com.mathbrum.sinpatinhas/callback"
+            }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ]
     },
+
     "web": {
       "output": "static"
     },
+
     "plugins": [
       "expo-router",
       [
@@ -48,10 +71,12 @@
       ],
       "expo-secure-store"
     ],
+
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
     },
+
     "extra": {
       "router": {},
       "eas": {
