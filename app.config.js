@@ -1,7 +1,7 @@
 export default {
   expo: {
     name: "Sinpatinhas",
-    slug: "sinpatinhas", // ❗ Slug sempre minúsculo
+    slug: "Sinpatinhas", // ❗ Slug sempre minúsculo
     version: "1.0.0",
     orientation: "portrait",
     icon: "./assets/images/icon.png",
