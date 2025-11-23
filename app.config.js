@@ -1,17 +1,19 @@
 export default {
   expo: {
     name: "Sinpatinhas",
-    slug: "Sinpatinhas", // ❗ Slug sempre minúsculo
+    slug: "Sinpatinhas",
     version: "1.0.0",
     orientation: "portrait",
     icon: "./assets/images/icon.png",
 
-    // Scheme para Auth0 e deep linking
+    // Deep linking e Auth0
     scheme: "sinpatinhas",
 
     owner: "mathbrum",
     userInterfaceStyle: "automatic",
-    newArchEnabled: true,
+
+    // Desativado devido a incompatibilidades de libs
+    newArchEnabled: false,
 
     ios: {
       supportsTablet: true,
@@ -23,6 +25,7 @@ export default {
     },
 
     android: {
+      package: "com.mathbrum.sinpatinhas",
       permissions: ["ACCESS_FINE_LOCATION"],
 
       adaptiveIcon: {
@@ -39,15 +42,13 @@ export default {
         }
       },
 
-      package: "com.mathbrum.sinpatinhas",
-
-      // Deep link correto para Auth0 no Android
+      // Deep linking para Auth0 (sem manifestPlaceholders)
       intentFilters: [
         {
           action: "VIEW",
           data: [
             {
-              scheme: "sinpatinhas", // ❗ O scheme deve ser o mesmo do app
+              scheme: "sinpatinhas",
               host: "dev-dm0y8m4ta747mppe.us.auth0.com",
               pathPrefix: "/android/com.mathbrum.sinpatinhas/callback"
             }
@@ -63,7 +64,6 @@ export default {
 
     plugins: [
       "expo-router",
-
       [
         "expo-splash-screen",
         {
@@ -76,21 +76,7 @@ export default {
           }
         }
       ],
-
-      "expo-secure-store",
-
-      // Plugin necessário para usar manifestPlaceholders
-      [
-        "expo-build-properties",
-        {
-          android: {
-            manifestPlaceholders: {
-              auth0Domain: "dev-dm0y8m4ta747mppe.us.auth0.com",
-              auth0Scheme: "sinpatinhas" // ❗ precisa ser o scheme e não o package
-            }
-          }
-        }
-      ]
+      "expo-secure-store" // compatível sem New Architecture
     ],
 
     experiments: {
