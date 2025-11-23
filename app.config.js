@@ -13,7 +13,7 @@ export default {
     userInterfaceStyle: "automatic",
 
     // Desativado devido a incompatibilidades de libs
-    newArchEnabled: false,
+    newArchEnabled: true,
 
     ios: {
       supportsTablet: true,
