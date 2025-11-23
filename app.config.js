@@ -1,17 +1,21 @@
 export default {
   expo: {
     name: "Sinpatinhas",
-    slug: "Sinpatinhas",
+    slug: "sinpatinhas", // ❗ Slug sempre minúsculo
     version: "1.0.0",
     orientation: "portrait",
     icon: "./assets/images/icon.png",
+
+    // Scheme para Auth0 e deep linking
     scheme: "sinpatinhas",
+
     owner: "mathbrum",
     userInterfaceStyle: "automatic",
     newArchEnabled: true,
 
     ios: {
       supportsTablet: true,
+      bundleIdentifier: "com.mathbrum.sinpatinhas",
       infoPlist: {
         NSLocationWhenInUseUsageDescription:
           "Precisamos da sua localização para mostrar o mapa"
@@ -20,7 +24,12 @@ export default {
 
     android: {
       permissions: ["ACCESS_FINE_LOCATION"],
-      adaptiveIcon: {},
+
+      adaptiveIcon: {
+        foregroundImage: "./assets/images/icon.png",
+        backgroundColor: "#FFFFFF"
+      },
+
       edgeToEdgeEnabled: true,
       predictiveBackGestureEnabled: false,
 
@@ -32,12 +41,13 @@ export default {
 
       package: "com.mathbrum.sinpatinhas",
 
+      // Deep link correto para Auth0 no Android
       intentFilters: [
         {
           action: "VIEW",
           data: [
             {
-              scheme: "com.mathbrum.sinpatinhas",
+              scheme: "sinpatinhas", // ❗ O scheme deve ser o mesmo do app
               host: "dev-dm0y8m4ta747mppe.us.auth0.com",
               pathPrefix: "/android/com.mathbrum.sinpatinhas/callback"
             }
@@ -53,6 +63,7 @@ export default {
 
     plugins: [
       "expo-router",
+
       [
         "expo-splash-screen",
         {
@@ -65,16 +76,17 @@ export default {
           }
         }
       ],
+
       "expo-secure-store",
 
-      // 👇 Plugin para habilitar manifestPlaceholders
+      // Plugin necessário para usar manifestPlaceholders
       [
         "expo-build-properties",
         {
           android: {
             manifestPlaceholders: {
               auth0Domain: "dev-dm0y8m4ta747mppe.us.auth0.com",
-              auth0Scheme: "com.mathbrum.sinpatinhas"
+              auth0Scheme: "sinpatinhas" // ❗ precisa ser o scheme e não o package
             }
           }
         }
