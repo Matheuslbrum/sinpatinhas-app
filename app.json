@@ -27,28 +27,7 @@
         "googleMaps": {
           "apiKey": "AIzaSyA56bglzb2KTaKFIKmHU5hxTbQYO6UXWkc"
         }
-      },
-
-      "package": "com.mathbrum.sinpatinhas",
-
-      "manifestPlaceholders": {
-        "auth0Domain": "dev-dm0y8m4ta747mppe.us.auth0.com",
-        "auth0Scheme": "com.mathbrum.sinpatinhas"
-      },
-
-      "intentFilters": [
-        {
-          "action": "VIEW",
-          "data": [
-            {
-              "scheme": "com.mathbrum.sinpatinhas",
-              "host": "dev-dm0y8m4ta747mppe.us.auth0.com",
-              "pathPrefix": "/android/com.mathbrum.sinpatinhas/callback"
-            }
-          ],
-          "category": ["BROWSABLE", "DEFAULT"]
-        }
-      ]
+      }
     },
 
     "web": {
@@ -68,8 +47,7 @@
             "backgroundColor": "#5FCC59"
           }
         }
-      ],
-      "expo-secure-store"
+      ]
     ],
 
     "experiments": {
