@@ -8,32 +8,27 @@
     "scheme": "sinpatinhas",
     "owner": "mathbrum",
     "userInterfaceStyle": "automatic",
+    "platforms": ["android", "ios"],
     "newArchEnabled": true,
-
     "ios": {
       "supportsTablet": true,
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "Precisamos da sua localização para mostrar o mapa"
       }
     },
-
     "android": {
-      "permissions": ["ACCESS_FINE_LOCATION"],
+      "permissions": [
+        "ACCESS_FINE_LOCATION"
+      ],
       "adaptiveIcon": {},
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
-
       "config": {
         "googleMaps": {
           "apiKey": "AIzaSyA56bglzb2KTaKFIKmHU5hxTbQYO6UXWkc"
         }
       }
     },
-
-    "web": {
-      "output": "static"
-    },
-
     "plugins": [
       "expo-router",
       [
@@ -47,14 +42,13 @@
             "backgroundColor": "#5FCC59"
           }
         }
-      ]
+      ],
+      "expo-secure-store"
     ],
-
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
     },
-
     "extra": {
       "router": {},
       "eas": {

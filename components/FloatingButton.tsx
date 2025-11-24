@@ -1,14 +1,23 @@
 import { Ionicons } from "@expo/vector-icons";
 import React from "react";
-import { StyleSheet, TouchableOpacity, ViewStyle } from "react-native";
+import {
+  StyleProp,
+  StyleSheet,
+  TouchableOpacity,
+  ViewStyle,
+} from "react-native";
 
 interface FloatingButtonProps {
   onPress: () => void;
-  style?: ViewStyle | object;
+  style?: StyleProp<ViewStyle>;
   iconName?: keyof typeof Ionicons.glyphMap;
 }
 
-export default function FloatingButton({ onPress, style, iconName = "add" }: FloatingButtonProps) {
+export default function FloatingButton({
+  onPress,
+  style,
+  iconName = "add",
+}: FloatingButtonProps) {
   return (
     <TouchableOpacity style={[styles.button, style]} onPress={onPress}>
       <Ionicons name={iconName} size={32} color="#fff" />
