@@ -8,6 +8,7 @@ import {
   View
 } from "react-native";
 
+import { router } from "expo-router";
 import { useAuth } from "../auth/authContext";
 
 export default function ProfileLoggedScreen() {
@@ -41,7 +42,7 @@ export default function ProfileLoggedScreen() {
                 style={[styles.modalButton, styles.confirmButton]}
                 onPress={() => {
                   setModalVisible(false);
-                  deleteAccount();       // <-- chama o método do authProvider
+                  deleteAccount();
                 }}
               >
                 <Text style={styles.modalButtonText}>Sim</Text>
@@ -52,21 +53,21 @@ export default function ProfileLoggedScreen() {
       </Modal>
 
       {/* Avatar */}
-      <TouchableOpacity style={styles.avatarButton}>
-        <Image
-          source={require("../assets/images/icon.png")}
-          style={styles.avatar}
-        />
-        <Text style={styles.changePhoto}>Adicionar foto</Text>
-      </TouchableOpacity>
+      <Image
+        source={require("../assets/images/icon.png")}
+        style={styles.avatar}
+      />
 
       {/* Dados do usuário */}
       <Text style={styles.profileName}>{user?.username ?? "Sem nome"}</Text>
       <Text style={styles.profileInfo}>{user?.phone ?? "Telefone não informado"}</Text>
       <Text style={styles.profileInfo}>{user?.email}</Text>
 
-      {/* Botões */}
-      <TouchableOpacity style={styles.actionButton}>
+      {/* Minhas Publicações */}
+      <TouchableOpacity
+        style={styles.actionButton}
+        onPress={() => router.push("/(stack)/MySightings")}
+      >
         <Text style={styles.actionText}>Minhas Publicações</Text>
       </TouchableOpacity>
 
@@ -92,13 +93,8 @@ export default function ProfileLoggedScreen() {
 const styles = StyleSheet.create({
   profileContainer: {
     flex: 1,
-    paddingTop: 40,
+    paddingTop: 150,
     alignItems: "center",
-  },
-
-  avatarButton: {
-    alignItems: "center",
-    marginBottom: 10,
   },
 
   avatar: {
@@ -106,12 +102,6 @@ const styles = StyleSheet.create({
     height: 110,
     borderRadius: 60,
     backgroundColor: "#ddd",
-  },
-
-  changePhoto: {
-    marginTop: 6,
-    color: "#49A357",
-    fontWeight: "600",
   },
 
   profileName: {

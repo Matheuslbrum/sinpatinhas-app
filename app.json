@@ -1,14 +1,17 @@
 {
   "expo": {
     "name": "Sinpatinhas",
-    "slug": "sinpatinhas",
+    "slug": "Sinpatinhas",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "sinpatinhas",
     "owner": "mathbrum",
-    "userInterfaceStyle": "automatic",
-    "platforms": ["android", "ios"],
+    "userInterfaceStyle": "light",
+    "platforms": [
+      "android",
+      "ios"
+    ],
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
@@ -27,7 +30,8 @@
         "googleMaps": {
           "apiKey": "AIzaSyA56bglzb2KTaKFIKmHU5hxTbQYO6UXWkc"
         }
-      }
+      },
+      "package": "com.mathbrum.Sinpatinhas"
     },
     "plugins": [
       "expo-router",

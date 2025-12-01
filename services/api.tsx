@@ -1,7 +1,7 @@
 import axios from "axios";
 import * as SecureStore from "expo-secure-store";
 
-const API_URL = "http://192.168.100.208:8000/api";
+const API_URL = "https://sinpatinhas-production.up.railway.app/api";
 
 let isRefreshing = false;
 let failedQueue: any[] = [];
@@ -125,6 +125,8 @@ export async function apiRegister(name: string, email: string, phone: string, pa
       password,
     });
 
+    console.log(response)
+
     return response.data;
   } catch (err: any) {
     return err.response?.data ?? { success: false, message: "Erro no servidor" };
@@ -187,10 +189,58 @@ export async function apiCreateSighting(data: {
 
 export async function apiGetSightings() {
   try {
-    const res = await api.get("/sightings/");
+    const res = await api.get("/sightings/all/");
     return res.data;
   } catch (err: any) {
     console.log("Erro ao buscar sightings:", err.response?.data || err);
     return [];
+  }
+}
+
+export async function apiGetMySightings() {
+  try {
+    const res = await api.get("/sightings/my/");
+    return res.data;
+  } catch (err: any) {
+    console.log("Erro ao buscar my sightings:", err.response?.data || err);
+    return [];
+  }
+}
+
+export async function apiToggleSaveSighting(sightingId: number) {
+    try {
+        const response = await api.post(`/users/${sightingId}/save/`);
+        return response.data;
+    } catch (err: any) {
+    console.log("Erro API saveSighting:", err.response?.data || err);
+    return (
+      err.response?.data ?? {
+        success: false,
+        message: "Erro ao salvar avistamento",
+      }
+    );
+  }
+}
+
+export async function apiGetSavedSightings() {
+    try {
+    const res = await api.get("/users/save/");
+    return res.data;
+    } catch (err: any) {
+    console.log("Erro ao buscar my sightings saved:", err.response?.data || err);
+    return [];
+    }
+}
+
+export async function apiDeleteMySightings(id: number) {
+  try {
+    const res = await api.delete(`/sightings/sightings/${id}/`);
+    return { success: true, message: res.data?.message || "Deletado" };
+  } catch (err: any) {
+    console.log("Erro ao buscar my sightings:", err.response?.data || err);
+    return {
+      success: false,
+      message: err.response?.data?.error || "Erro ao deletar avistamento"
+    };
   }
 }

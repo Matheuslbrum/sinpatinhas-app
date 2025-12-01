@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import {
+  Image,
   StyleSheet,
   Text,
   TextInput,
@@ -62,7 +63,12 @@ export default function ProfileScreen() {
   };
 
   return (
+    
     <View style={styles.container}>
+      <Image
+        source={require("../../assets/images/icon.png")}
+        style={styles.avatar}
+      />
       <Text style={styles.title}>{isRegister ? "Criar Conta" : "Entrar"}</Text>
 
       {isRegister && (
@@ -127,7 +133,7 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, justifyContent: "center", padding: 20 },
-  title: { fontSize: 24, marginBottom: 20, textAlign: "center" },
+  title: { fontSize: 24, marginBottom: 20, marginTop:50, textAlign: "center" },
 
   input: {
     backgroundColor: "#fff",
@@ -136,6 +142,13 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     borderWidth: 1,
     borderColor: "#ccc",
+  },
+
+    avatar: {
+    width: 200,
+    height: 200,
+    borderRadius: 60,
+    alignSelf: "center"
   },
 
   button: {

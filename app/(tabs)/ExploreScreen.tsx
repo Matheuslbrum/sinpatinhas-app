@@ -3,6 +3,7 @@ import * as Location from "expo-location";
 import React, { useEffect, useRef, useState } from "react";
 import {
   Image,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -19,7 +20,7 @@ import { apiGetSightings } from "../../services/api";
 
 export default function ExploreScreen() {
   const mapRef = useRef<MapView>(null);
-  const { user, login, register, createSighting } = useAuth();
+  const { user, login, register, createSighting, savedSighting, toggleSaveSighting } = useAuth();
 
   const [mapType, setMapType] = useState<MapType>("hybrid");
   const [currentLocation, setCurrentLocation] = useState<{
@@ -58,6 +59,10 @@ export default function ExploreScreen() {
   const [authError, setAuthError] = useState("");
 
   const [sightings, setSightings] = useState<any[]>([]);
+  const [detailModalVisible, setDetailModalVisible] = useState(false);
+  const [selectedSighting, setSelectedSighting] = useState<any | null>(null);
+
+    const [address, setAddress] = useState<string>("");
 
   const toggleMapType = () => {
     setMapType((prev) =>
@@ -70,6 +75,35 @@ export default function ExploreScreen() {
   };
 
   useEffect(() => {
+    const fetchAddress = async () => {
+      if (!selectedSighting) return;
+
+      try {
+        const result = await Location.reverseGeocodeAsync({
+          latitude: selectedSighting.latitude,
+          longitude: selectedSighting.longitude,
+        });
+
+        if (result.length > 0) {
+          const info = result[0];
+
+          const fullAddress =
+            `${info.street || ""} ${info.name || ""}`.trim() ||
+            info.formattedAddress ||
+            "Endereço não encontrado";
+
+          setAddress(fullAddress);
+        }
+      } catch (err) {
+        console.log("Erro ao converter coordenadas:", err);
+        setAddress("Não foi possível obter o endereço");
+      }
+    };
+
+    fetchAddress();
+  }, [selectedSighting]);
+
+    useEffect(() => {
     (async () => {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== "granted") return;
@@ -90,11 +124,20 @@ export default function ExploreScreen() {
       );
     })();
 
+    // Carregar sightings no início
     async function loadSightings() {
       const data = await apiGetSightings();
       setSightings(data);
     }
     loadSightings();
+
+    // 🆕 ➤ Verificar novos pins a cada 10 segundos
+    const interval = setInterval(async () => {
+      const updated = await apiGetSightings();
+      setSightings(updated);
+    }, 10000); // 10 segundos
+
+    return () => clearInterval(interval);
   }, []);
 
   const goToCurrentLocation = async () => {
@@ -196,10 +239,11 @@ export default function ExploreScreen() {
     const result = await ImagePicker.launchImageLibraryAsync({
       quality: 0.7,
       allowsEditing: true,
+      base64: true,
     });
 
     if (!result.canceled) {
-      setImage(result.assets[0].uri);
+      setImage(`data:image/jpeg;base64,${result.assets[0].base64}`);
     }
   };
 
@@ -291,6 +335,10 @@ export default function ExploreScreen() {
             pinColor="red"
             title={item.animal_name || "Animal"}
             description={item.type === "LOST" ? "Perdido" : "Animal de Rua"}
+            onPress={() => {
+              setSelectedSighting(item);
+              setDetailModalVisible(true);
+            }}
           />
         ))}
       </MapView>
@@ -298,17 +346,15 @@ export default function ExploreScreen() {
       <View style={styles.searchBarContainer} pointerEvents="box-none">
         <SearchBar mapRef={mapRef} />
       </View>
-
-      <FloatingButton onPress={() => {}} />
       <FloatingButton
         iconName="locate"
-        style={{ bottom: 100, right: 25 }}
+        style={{ bottom: 25, right: 25 }}
         onPress={goToCurrentLocation}
       />
 
       <MapTypeButton
         onPress={toggleMapType}
-        style={{ bottom: 170, right: 25 }}
+        style={{ bottom: 100, right: 25 }}
       />
 
       {/* ===================================================
@@ -529,6 +575,131 @@ export default function ExploreScreen() {
                 onPress={() => setModalVisible(false)}
               >
                 <Text style={styles.authButtonText}>Cancelar</Text>
+              </TouchableOpacity>
+            </>
+          )}
+        </View>
+      </Modal>
+      <Modal isVisible={detailModalVisible}>
+        <View style={styles.modalContainer}>
+          {selectedSighting && (
+            <>
+              <Text style={styles.modalTitle}>Detalhes do Avistamento</Text>
+
+              {/* Nome do animal */}
+              {selectedSighting.animal_name ? (
+                <Text style={{ fontSize: 18, fontWeight: "bold", marginBottom: 6 }}>
+                  {selectedSighting.animal_name}
+                </Text>
+              ) : (
+                <Text style={{ fontSize: 16, color: "#555", marginBottom: 6 }}>
+                  (Animal sem nome)
+                </Text>
+              )}
+
+              <Text style={{marginBottom: 6, fontSize: 16}}>
+                Endereço: <Text style={{fontWeight: "bold"}}>{address || "Carregando..."}</Text>
+              </Text>
+
+              {/* Tipo */}
+              <Text style={{ marginBottom: 8 }}>
+                Tipo:{" "}
+                <Text style={{ fontWeight: "bold" }}>
+                  {selectedSighting.type === "LOST" ? "Perdido" : "Animal de Rua"}
+                </Text>
+              </Text>
+
+              {/* Espécie */}
+              <Text style={{ marginBottom: 6 }}>
+                Espécie: <Text style={{ fontWeight: "bold" }}>{selectedSighting.specie}</Text>
+              </Text>
+
+              {/* Raça */}
+              {selectedSighting.breed ? (
+                <Text style={{ marginBottom: 6 }}>
+                  Raça: <Text style={{ fontWeight: "bold" }}>{selectedSighting.breed}</Text>
+                </Text>
+              ) : null}
+
+              {/* Porte */}
+              {selectedSighting.size ? (
+                <Text style={{ marginBottom: 6 }}>
+                  Porte: <Text style={{ fontWeight: "bold" }}>{selectedSighting.size}</Text>
+                </Text>
+              ) : null}
+
+              {/* Cor */}
+              {selectedSighting.color ? (
+                <Text style={{ marginBottom: 6 }}>
+                  Cor: <Text style={{ fontWeight: "bold" }}>{selectedSighting.color}</Text>
+                </Text>
+              ) : null}
+
+              {/* Descrição */}
+              {selectedSighting.description ? (
+                <Text style={{ marginBottom: 6 }}>
+                  Descrição:{" "}
+                  <Text style={{ fontWeight: "bold" }}>
+                    {selectedSighting.description}
+                  </Text>
+                </Text>
+              ) : null}
+
+              {/* IMAGENS — Carrossel apenas se houver imagens */}
+              {selectedSighting.images && selectedSighting.images.length > 0 ? (
+                <ScrollView
+                  horizontal
+                  pagingEnabled
+                  showsHorizontalScrollIndicator={false}
+                  style={{
+                    width: "100%",
+                    height: 220,
+                    marginTop: 15,
+                    borderRadius: 10,
+                  }}
+                >
+                  {selectedSighting.images.map((img, index) => (
+                    <Image
+                      key={index}
+                      source={{ uri: img.image_url }}
+                      style={{
+                        width: 300,
+                        height: 220,
+                        borderRadius: 10,
+                        marginRight: 10,
+                      }}
+                    />
+                  ))}
+                </ScrollView>
+              ) : (
+                <Text style={{ marginTop: 10, color: "#777" }}>
+                  Nenhuma imagem disponível
+                </Text>
+              )}
+              {/* BOTÃO SALVAR (somente se o avistamento NÃO for do usuário) */}
+              {selectedSighting.user !== user?.id && (
+                <TouchableOpacity
+                  style={[
+                    styles.authButton,
+                    {
+                      backgroundColor: savedSighting.includes(selectedSighting.id)
+                        ? "#888"     // cor de "salvo"
+                        : "#0ea5caff", // cor padrão
+                    }
+                  ]}
+                  onPress={() => toggleSaveSighting(selectedSighting.id)}
+                >
+                  <Text style={styles.authButtonText}>
+                    {savedSighting.includes(selectedSighting.id) ? "Salvo" : "Salvar"}
+                  </Text>
+                </TouchableOpacity>
+              )}
+              {/* Botão fechar */}
+              <TouchableOpacity
+                style={[styles.authButton, { marginTop: 5 }]}
+                onPress={() => setDetailModalVisible(false)}
+              >
+                <Text style={styles.authButtonText}>Fechar</Text>
               </TouchableOpacity>
             </>
           )}
