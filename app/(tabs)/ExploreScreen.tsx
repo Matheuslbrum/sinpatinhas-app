@@ -87,7 +87,7 @@ export default function ExploreScreen() {
           const info = result[0];
 
           const fullAddress =
-            `${info.street || ""} ${info.name || ""}`.trim() ||
+            `${info.street || ""}, ${info.name || ""}`.trim() ||
             info.formattedAddress ||
             "Endereço não encontrado";
 
@@ -170,25 +170,26 @@ export default function ExploreScreen() {
 
     // Buscar nome da rua
     try {
-        const result = await Location.reverseGeocodeAsync({
-          latitude: selectedSighting.latitude,
-          longitude: selectedSighting.longitude,
-        });
+      const result = await Location.reverseGeocodeAsync({
+        latitude,
+        longitude,
+      });
 
-        if (result.length > 0) {
-          const info = result[0];
+      if (result.length > 0) {
+        const data = result[0];
 
-          const fullAddress =
-            `${info.street || ""} ${info.name || ""}`.trim() ||
-            info.formattedAddress ||
+         const fullAddress =
+            `${data.street || ""}, ${data.name || ""}`.trim() ||
+            data.formattedAddress ||
             "Endereço não encontrado";
 
-          setStreetName(fullAddress);
-        }
-      } catch (err) {
-        console.log("Erro ao converter coordenadas:", err);
-        setStreetName("Não foi possível obter o endereço");
+        setStreetName(fullAddress);
+      } else {
+        setStreetName("Endereço não encontrado");
       }
+    } catch {
+      setStreetName("Erro ao obter nome da rua");
+    }
 
     setModalVisible(true);
   };
@@ -264,6 +265,7 @@ export default function ExploreScreen() {
       size,
       color,
       description,
+      address_number: addressNumber,
       // Nome da rua NÃO vai para o backend
       latitude: selectedCoords.latitude,
       longitude: selectedCoords.longitude,
@@ -298,6 +300,7 @@ export default function ExploreScreen() {
       setColor("");
       setDescription("");
       setImage(null);
+      setAddressNumber("");
 
       // Fecha modal
       setModalVisible(false);
@@ -547,7 +550,6 @@ export default function ExploreScreen() {
                 onChangeText={setDescription}
                 multiline
               />
-
               <TouchableOpacity style={styles.authButton} onPress={saveAnimal}>
                 <Text style={styles.authButtonText}>Salvar</Text>
               </TouchableOpacity>
