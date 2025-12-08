@@ -20,7 +20,7 @@ import { apiGetSightings } from "../../services/api";
 
 export default function ExploreScreen() {
   const mapRef = useRef<MapView>(null);
-  const { user, login, register, createSighting, savedSighting, toggleSaveSighting } = useAuth();
+  const { user, login, register, createSighting, savedSighting, toggleSaveSighting, loadSavedSightings } = useAuth();
 
   const [mapType, setMapType] = useState<MapType>("hybrid");
   const [currentLocation, setCurrentLocation] = useState<{
@@ -47,8 +47,7 @@ export default function ExploreScreen() {
   const [size, setSize] = useState("");
   const [color, setColor] = useState("");
   const [description, setDescription] = useState("");
-  const [image, setImage] = useState<string | null>(null);
-  const [addressNumber, setAddressNumber] = useState("");
+  const [image_url, setImage] = useState<string | null>(null);
 
   // Login
   const [isRegisterMode, setIsRegisterMode] = useState(false);
@@ -130,6 +129,7 @@ export default function ExploreScreen() {
       setSightings(data);
     }
     loadSightings();
+    loadSavedSightings()
 
     // 🆕 ➤ Verificar novos pins a cada 10 segundos
     const interval = setInterval(async () => {
@@ -170,22 +170,25 @@ export default function ExploreScreen() {
 
     // Buscar nome da rua
     try {
-      const result = await Location.reverseGeocodeAsync({
-        latitude,
-        longitude,
-      });
+        const result = await Location.reverseGeocodeAsync({
+          latitude: selectedSighting.latitude,
+          longitude: selectedSighting.longitude,
+        });
 
-      if (result.length > 0) {
-        const data = result[0];
-        setStreetName(
-          data.street || data.name || data.streetNumber || "Endereço não encontrado"
-        );
-      } else {
-        setStreetName("Endereço não encontrado");
+        if (result.length > 0) {
+          const info = result[0];
+
+          const fullAddress =
+            `${info.street || ""} ${info.name || ""}`.trim() ||
+            info.formattedAddress ||
+            "Endereço não encontrado";
+
+          setStreetName(fullAddress);
+        }
+      } catch (err) {
+        console.log("Erro ao converter coordenadas:", err);
+        setStreetName("Não foi possível obter o endereço");
       }
-    } catch {
-      setStreetName("Erro ao obter nome da rua");
-    }
 
     setModalVisible(true);
   };
@@ -243,7 +246,7 @@ export default function ExploreScreen() {
     });
 
     if (!result.canceled) {
-      setImage(`data:image/jpeg;base64,${result.assets[0].base64}`);
+      setImage(`data:image_url/jpeg;base64,${result.assets[0].base64}`);
     }
   };
 
@@ -261,11 +264,10 @@ export default function ExploreScreen() {
       size,
       color,
       description,
-      address_number: addressNumber,
       // Nome da rua NÃO vai para o backend
       latitude: selectedCoords.latitude,
       longitude: selectedCoords.longitude,
-      image,
+      image_url,
     });
 
     const result = await createSighting({
@@ -278,7 +280,7 @@ export default function ExploreScreen() {
       description,
       latitude: selectedCoords.latitude,
       longitude: selectedCoords.longitude,
-      image_url: image ?? undefined,
+      image_url: image_url ?? undefined,
     })
 
       if (!result || result?.success === false) {
@@ -296,7 +298,6 @@ export default function ExploreScreen() {
       setColor("");
       setDescription("");
       setImage(null);
-      setAddressNumber("");
 
       // Fecha modal
       setModalVisible(false);
@@ -338,6 +339,7 @@ export default function ExploreScreen() {
             onPress={() => {
               setSelectedSighting(item);
               setDetailModalVisible(true);
+              loadSavedSightings();
             }}
           />
         ))}
@@ -477,15 +479,6 @@ export default function ExploreScreen() {
                       <Marker coordinate={selectedCoords} />
                     </MapView>
                   </View>
-
-                  {/* Número do endereço */}
-                  <TextInput
-                    style={styles.input}
-                    placeholder="Número"
-                    keyboardType="numeric"
-                    value={addressNumber}
-                    onChangeText={setAddressNumber}
-                  />
                 </View>
               )}
 
@@ -554,17 +547,6 @@ export default function ExploreScreen() {
                 onChangeText={setDescription}
                 multiline
               />
-
-              <TouchableOpacity style={styles.imageButton} onPress={pickImage}>
-                <Text style={styles.authButtonText}>Selecionar Imagem</Text>
-              </TouchableOpacity>
-
-              {image && (
-                <Image
-                  source={{ uri: image }}
-                  style={{ width: "100%", height: 180, marginBottom: 15 }}
-                />
-              )}
 
               <TouchableOpacity style={styles.authButton} onPress={saveAnimal}>
                 <Text style={styles.authButtonText}>Salvar</Text>
@@ -687,7 +669,10 @@ export default function ExploreScreen() {
                         : "#0ea5caff", // cor padrão
                     }
                   ]}
-                  onPress={() => toggleSaveSighting(selectedSighting.id)}
+                  onPress={() => {
+                    toggleSaveSighting(selectedSighting.id); 
+                    loadSavedSightings();
+                  }}
                 >
                   <Text style={styles.authButtonText}>
                     {savedSighting.includes(selectedSighting.id) ? "Salvo" : "Salvar"}
@@ -697,7 +682,10 @@ export default function ExploreScreen() {
               {/* Botão fechar */}
               <TouchableOpacity
                 style={[styles.authButton, { marginTop: 5 }]}
-                onPress={() => setDetailModalVisible(false)}
+                onPress={() => {
+                  setDetailModalVisible(false);
+                  loadSavedSightings();
+                }}
               >
                 <Text style={styles.authButtonText}>Fechar</Text>
               </TouchableOpacity>
